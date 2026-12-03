@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10101c">
+<title>PSP PORTER</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:22px;
+ background:#10101c;color:white;
+ font-family:Arial,sans-serif;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#b99aff;font-size:27px}
+.card{
+ background:#1c1b2d;
+ border:1px solid #37324d;
+ border-radius:16px;
+ padding:18px;margin:18px 0;
+}
+p{color:#aaa}
+button,.upload{
+ display:block;width:100%;
+ padding:15px;border:0;
+ border-radius:10px;
+ background:#8055db;color:white;
+ font-weight:bold;text-align:center;
+ margin-top:12px;
+}
+input{display:none}
+.tag{color:#b99aff}
+</style>
+</head>
+<body>
+
+<header>
+<h1>PSP PORTER</h1>
+<span class="tag">V1.0</span>
+</header>
+
+<p>iOS → PSP PORTING WORKSPACE</p>
+
+<div class="card">
+<h3>01 / IMPORT GAME</h3>
+<p>Выбери IPA-файл со своего iPhone.</p>
+
+<label class="upload" for="game">
+＋ SELECT IPA FILE
+</label>
+
+<input type="file" id="game" accept=".ipa">
+
+<p id="filename">No game selected</p>
+<button id="analyze">ANALYZE GAME</button>
+</div>
+
+<div class="card">
+<h3>02 / ANALYSIS</h3>
+<div id="result">Waiting for game...</div>
+</div>
+
+<div class="card">
+<h3>03 / PSP CONTROLS</h3>
+<p>↑ ↓ ← → — Movement</p>
+<p>X — Action</p>
+<p>O — Back</p>
+<p>□ — Secondary action</p>
+<p>△ — Special action</p>
+<p>L / R — Triggers</p>
+<p>START — Pause</p>
+<p>SELECT — Menu</p>
+</div>
+
+<div class="card">
+<h3>04 / EXPORT</h3>
+<p>PSP project workspace</p>
+<button disabled>COMING SOON</button>
+</div>
+
+<script>
+const game=document.getElementById("game");
+const analyze=document.getElementById("analyze");
+const filename=document.getElementById("filename");
+const result=document.getElementById("result");
+
+let selected=null;
+
+game.addEventListener("change",()=>{
+ selected=game.files[0];
+ if(selected){
+  filename.textContent=selected.name;
+ }
+});
+
+analyze.addEventListener("click",()=>{
+ if(!selected){
+  result.textContent="Please select an IPA file first.";
+  return;
+ }
+
+ result.innerHTML=
+ "<p>File: "+selected.name+"</p>"+
+ "<p>Size: "+(selected.size/1048576).toFixed(2)+" MB</p>"+
+ "<p>Format: IPA</p>"+
+ "<p>Status: File imported. Detailed analysis coming soon.</p>";
+});
+</script>
+
+</body>
+</html>
