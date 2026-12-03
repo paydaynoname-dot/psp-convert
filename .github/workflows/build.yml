@@ -10,9 +10,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
 
     steps:
-      - name: Checkout repository
+      - name: Checkout game project
         uses: actions/checkout@v4
 
       - name: Install dependencies
@@ -26,21 +27,24 @@ jobs:
             libarchive-dev libgpgme-dev libtool \
             autoconf automake
 
-      - name: Clone PSPDEV
+      - name: Download PSPDEV
         run: |
-          git clone --depth 1 https://github.com/pspdev/pspdev.git
+          git clone --depth 1 \
+            https://github.com/pspdev/pspdev.git \
+            pspdev-source
 
       - name: Prepare PSPDEV
         run: |
-          cd pspdev
+          cd pspdev-source
           sudo ./prepare.sh
           mkdir -p "$HOME/pspdev"
+          sudo chown -R "$USER":"$USER" "$HOME/pspdev"
           echo "PSPDEV=$HOME/pspdev" >> "$GITHUB_ENV"
           echo "$HOME/pspdev/bin" >> "$GITHUB_PATH"
 
       - name: Build PSP SDK
         run: |
-          cd pspdev
+          cd pspdev-source
           ./build-all.sh
 
       - name: Build Geometry Dash Demo
