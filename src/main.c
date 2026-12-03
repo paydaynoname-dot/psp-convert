@@ -4,8 +4,6 @@
 #include <pspdisplay.h>
 #include <pspctrl.h>
 #include <pspkernel.h>
-#include <math.h>
-#include <string.h>
 
 PSP_MODULE_INFO("Geometry Dash PSP Demo", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
@@ -14,44 +12,47 @@ PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
 #define SCREEN_H 272
 #define GROUND_Y 220.0f
 
+static unsigned int __attribute__((aligned(16))) displayList[262144];
+
+static float playerY;
+static float velocityY;
+static float obstacleX;
+static float speed;
+static int onGround;
+static int gameOver;
+static int score;
+
 typedef struct {
-    float x, y, w, h;
-} Rect;
-
-static unsigned int __attribute__((aligned(16))) list[262144];
-
-static float playerY = GROUND_Y - 28;
-static float velocityY = 0;
-static float obstacleX = 520;
-static float speed = 3.0f;
-static int onGround = 1;
-static int gameOver = 0;
-static int score = 0;
+    float x, y, z;
+} Vertex;
 
 static void drawRect(float x, float y, float w, float h,
                      unsigned int color) {
     sceGuColor(color);
     sceGuDisable(GU_TEXTURE_2D);
 
-    typedef struct {
-        unsigned short u, v;
-        float x, y, z;
-    } Vertex;
-
     Vertex *v = (Vertex *)sceGuGetMemory(2 * sizeof(Vertex));
 
-    v[0].x = x;     v[0].y = y;     v[0].z = 0;
-    v[1].x = x + w; v[1].y = y + h; v[1].z = 0;
+    v[0].x = x;
+    v[0].y = y;
+    v[0].z = 0;
 
-    sceGuDrawArray(GU_SPRITES,
+    v[1].x = x + w;
+    v[1].y = y + h;
+    v[1].z = 0;
+
+    sceGuDrawArray(
+        GU_SPRITES,
         GU_VERTEX_32BITF | GU_TRANSFORM_2D,
-        2, 0, v);
+        2, 0, v
+    );
 }
 
 static void resetGame(void) {
     playerY = GROUND_Y - 28;
     velocityY = 0;
     obstacleX = 520;
+    speed = 3.0f;
     onGround = 1;
     gameOver = 0;
     score = 0;
@@ -60,22 +61,26 @@ static void resetGame(void) {
 int main(void) {
     sceGuInit();
 
-    sceGuStart(GU_DIRECT, list);
+    sceGuStart(GU_DIRECT, displayList);
+
     sceGuDrawBuffer(GU_PSM_8888, (void *)0, 512);
-    sceGuDispBuffer(SCREEN_W, SCREEN_H,
-                    (void *)0x88000, 512);
+    sceGuDispBuffer(SCREEN_W, SCREEN_H, (void *)0x88000, 512);
     sceGuDepthBuffer((void *)0x110000, 512);
-    sceGuOffset(2048 - SCREEN_W / 2,
-                2048 - SCREEN_H / 2);
+
+    sceGuOffset(2048 - SCREEN_W / 2, 2048 - SCREEN_H / 2);
     sceGuViewport(2048, 2048, SCREEN_W, SCREEN_H);
+
     sceGuScissor(0, 0, SCREEN_W, SCREEN_H);
     sceGuEnable(GU_SCISSOR_TEST);
+
     sceGuFinish();
     sceGuSync(0, 0);
     sceGuDisplay(GU_TRUE);
 
     sceCtrlSetSamplingCycle(0);
-    sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
+    sceCtrlSetSamplingMode(PSP_CTRL_MODE_DIGITAL);
+
+    resetGame();
 
     while (1) {
         SceCtrlData pad;
@@ -105,17 +110,21 @@ int main(void) {
             if (obstacleX < -30) {
                 obstacleX = 520;
                 score++;
-                if (speed < 6.0f) speed += 0.1f;
+
+                if (speed < 6.0f) {
+                    speed += 0.1f;
+                }
             }
 
-            if (obstacleX < 100 &&
+            if (obstacleX < 98 &&
                 obstacleX + 25 > 70 &&
-                playerY + 28 > GROUND_Y - 28) {
+                playerY + 28 > 195) {
                 gameOver = 1;
             }
         }
 
-        sceGuStart(GU_DIRECT, list);
+        sceGuStart(GU_DIRECT, displayList);
+
         sceGuClearColor(0xFF17102B);
         sceGuClear(GU_COLOR_BUFFER_BIT);
 
@@ -127,11 +136,11 @@ int main(void) {
         }
 
         drawRect(70, playerY, 28, 28, 0xFF00D9FF);
+
         drawRect(76, playerY + 6, 6, 6, 0xFFFFFFFF);
         drawRect(87, playerY + 6, 6, 6, 0xFFFFFFFF);
 
         drawRect(obstacleX, 195, 25, 25, 0xFF00FF77);
-        drawRect(obstacleX + 8, 203, 9, 17, 0xFF17102B);
 
         if (gameOver) {
             drawRect(90, 90, 300, 70, 0xFF202020);
@@ -140,11 +149,13 @@ int main(void) {
 
         sceGuFinish();
         sceGuSync(0, 0);
+
         sceDisplayWaitVblankStart();
         sceGuSwapBuffers();
     }
 
     sceGuTerm();
     sceKernelExitGame();
+
     return 0;
 }
