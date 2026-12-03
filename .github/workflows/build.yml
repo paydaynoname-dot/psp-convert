@@ -9,19 +9,31 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install PSP SDK
+      - name: Install PSP SDK dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake git wget
+          sudo apt-get install -y build-essential cmake git wget \
+            texinfo bison flex libtool libusb-dev libgmp-dev \
+            libmpfr-dev libmpc-dev libreadline-dev
+
+      - name: Clone PSP Toolchain
+        run: |
           git clone --depth 1 https://github.com/pspdev/psptoolchain.git
           cd psptoolchain
-          sudo ./prepare.sh
+          ls -la
+
+      - name: Build PSP Toolchain
+        run: |
+          cd psptoolchain
+          chmod +x ./prepare.sh
+          ./prepare.sh
+          chmod +x ./build-all.sh
           sudo ./build-all.sh
 
       - name: Add PSP SDK to PATH
@@ -34,7 +46,7 @@ jobs:
           make clean || true
           make
 
-      - name: Upload EBOOT.PBP
+      - name: Upload EBOOT
         uses: actions/upload-artifact@v4
         with:
           name: Geometry-Dash-PSP-Demo
