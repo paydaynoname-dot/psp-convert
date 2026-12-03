@@ -3,14 +3,16 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101c">
-<title>PSP PORTER</title>
+<title>PSP PORTER 1.1</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;padding:22px;
- background:#10101c;color:white;
+ background:#10101c;color:#fff;
  font-family:Arial,sans-serif;
 }
 header{display:flex;justify-content:space-between;align-items:center}
@@ -21,29 +23,49 @@ h1{color:#b99aff;font-size:27px}
  border-radius:16px;
  padding:18px;margin:18px 0;
 }
-p{color:#aaa}
+p{color:#aaa;line-height:1.5}
 button,.upload{
- display:block;width:100%;
- padding:15px;border:0;
- border-radius:10px;
+ display:block;width:100%;padding:15px;
+ border:0;border-radius:10px;
  background:#8055db;color:white;
  font-weight:bold;text-align:center;
- margin-top:12px;
+ margin-top:12px;font-size:15px;
 }
+button:disabled{opacity:.4}
 input{display:none}
 .tag{color:#b99aff}
+.item{
+ padding:11px 0;
+ border-bottom:1px solid #39354b;
+ font-size:13px;overflow-wrap:anywhere;
+}
+.progress{
+ height:7px;background:#333;
+ border-radius:10px;overflow:hidden;margin-top:15px;
+}
+#bar{height:100%;width:0;background:#ad83ff}
+.muted{color:#999}
+#files{
+ max-height:300px;overflow:auto;
+ font-size:12px;color:#c6b8e9;
+}
+pre{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ color:#c6b8e9;font-size:12px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>PSP PORTER</h1>
-<span class="tag">V1.0</span>
+<span class="tag">V1.1</span>
 </header>
 
 <p>iOS → PSP PORTING WORKSPACE</p>
 
-<div class="card">
+<section class="card">
 <h3>01 / IMPORT GAME</h3>
 <p>Выбери IPA-файл со своего iPhone.</p>
 
@@ -51,63 +73,296 @@ input{display:none}
 ＋ SELECT IPA FILE
 </label>
 
-<input type="file" id="game" accept=".ipa">
+<input type="file" id="game" accept=".ipa,.zip">
 
 <p id="filename">No game selected</p>
-<button id="analyze">ANALYZE GAME</button>
+
+<button id="analyze" disabled>
+ANALYZE GAME
+</button>
+
+<div class="progress">
+<div id="bar"></div>
 </div>
 
-<div class="card">
-<h3>02 / ANALYSIS</h3>
-<div id="result">Waiting for game...</div>
-</div>
+<p id="status">Waiting for file...</p>
+</section>
 
-<div class="card">
-<h3>03 / PSP CONTROLS</h3>
-<p>↑ ↓ ← → — Movement</p>
-<p>X — Action</p>
-<p>O — Back</p>
-<p>□ — Secondary action</p>
-<p>△ — Special action</p>
-<p>L / R — Triggers</p>
-<p>START — Pause</p>
-<p>SELECT — Menu</p>
+<section class="card">
+<h3>02 / GAME ANALYSIS</h3>
+<div id="result" class="muted">
+Waiting for analysis...
 </div>
+</section>
 
-<div class="card">
-<h3>04 / EXPORT</h3>
-<p>PSP project workspace</p>
-<button disabled>COMING SOON</button>
+<section class="card">
+<h3>03 / GAME ENGINE</h3>
+<div id="engine" class="muted">
+Not detected
 </div>
+</section>
+
+<section class="card">
+<h3>04 / GAME FILES</h3>
+<div id="files" class="muted">
+No files scanned.
+</div>
+</section>
+
+<section class="card">
+<h3>05 / PSP CONTROLS</h3>
+<div class="item">D-Pad → Movement</div>
+<div class="item">X → Action</div>
+<div class="item">O → Back</div>
+<div class="item">Square → Secondary action</div>
+<div class="item">Triangle → Special action</div>
+<div class="item">L / R → Triggers</div>
+<div class="item">START → Pause</div>
+<div class="item">SELECT → Menu</div>
+</section>
+
+<section class="card">
+<h3>06 / EXPORT REPORT</h3>
+<p>Сохрани результат анализа игры.</p>
+<button id="export" disabled>
+EXPORT ANALYSIS
+</button>
+</section>
 
 <script>
 const game=document.getElementById("game");
 const analyze=document.getElementById("analyze");
+const exportBtn=document.getElementById("export");
 const filename=document.getElementById("filename");
 const result=document.getElementById("result");
+const engineBox=document.getElementById("engine");
+const filesBox=document.getElementById("files");
+const status=document.getElementById("status");
+const bar=document.getElementById("bar");
 
 let selected=null;
+let report=null;
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
 
 game.addEventListener("change",()=>{
  selected=game.files[0];
- if(selected){
-  filename.textContent=selected.name;
- }
+
+ report=null;
+ exportBtn.disabled=true;
+
+ if(!selected)return;
+
+ filename.textContent=
+ selected.name+" ("+
+ (selected.size/1048576).toFixed(2)+" MB)";
+
+ analyze.disabled=false;
+ status.textContent="File selected.";
+ result.textContent="Ready for analysis.";
+ engineBox.textContent="Not detected";
+ filesBox.textContent="Waiting...";
+ bar.style.width="0%";
 });
 
-analyze.addEventListener("click",()=>{
- if(!selected){
-  result.textContent="Please select an IPA file first.";
-  return;
+function detectEngine(paths){
+ const checks=[
+  {
+   name:"Unity (possible)",
+   test:p=>/unityframework|globalgamemanagers|global-metadata\.dat|il2cpp/i.test(p)
+  },
+  {
+   name:"Unreal Engine (possible)",
+   test:p=>/ue4commandline|globalshadercache|unrealengine/i.test(p)
+  },
+  {
+   name:"Godot (possible)",
+   test:p=>/godot/i.test(p)
+  },
+  {
+   name:"Cocos2d (possible)",
+   test:p=>/cocos2d|cocos/i.test(p)
+  }
+ ];
+
+ for(const item of checks){
+  if(paths.some(item.test))return item.name;
  }
 
- result.innerHTML=
- "<p>File: "+selected.name+"</p>"+
- "<p>Size: "+(selected.size/1048576).toFixed(2)+" MB</p>"+
- "<p>Format: IPA</p>"+
- "<p>Status: File imported. Detailed analysis coming soon.</p>";
+ return "Unknown / Custom";
+}
+
+async function analyzeGame(){
+ if(!selected)return;
+
+ analyze.disabled=true;
+ exportBtn.disabled=true;
+ bar.style.width="5%";
+ status.textContent="Opening IPA archive...";
+
+ try{
+  if(typeof JSZip==="undefined"){
+   throw new Error("ZIP library not loaded. Check internet.");
+  }
+
+  const zip=await JSZip.loadAsync(selected);
+  const entries=Object.values(zip.files)
+   .filter(f=>!f.dir);
+
+  bar.style.width="35%";
+  status.textContent="Scanning archive...";
+
+  const paths=entries.map(f=>f.name);
+  const payload=paths.filter(p=>/^Payload\/[^/]+\.app\//i.test(p));
+
+  const plistPath=paths.find(p=>
+   /^Payload\/[^/]+\.app\/Info\.plist$/i.test(p)
+  );
+
+  const executable=entries.find(f=>
+   /^Payload\/[^/]+\.app\/[^/]+$/i.test(f.name)&&
+   !/\.plist$/i.test(f.name)
+  );
+
+  const engine=detectEngine(paths);
+
+  let appName="Unknown";
+  let bundleID="Unknown";
+  let plistStatus="Not found";
+
+  if(plistPath){
+   const entry=zip.file(plistPath);
+   const data=await entry.async("string");
+
+   if(data.includes("<plist")||data.includes("<?xml")){
+    plistStatus="XML plist found";
+
+    const nameMatch=data.match(
+     /<key>CFBundleDisplayName<\/key>\s*<string>(.*?)<\/string>/s
+    );
+
+    const idMatch=data.match(
+     /<key>CFBundleIdentifier<\/key>\s*<string>(.*?)<\/string>/s
+    );
+
+    if(nameMatch)appName=nameMatch[1];
+    if(idMatch)bundleID=idMatch[1];
+   }else{
+    plistStatus="Binary plist found (not parsed)";
+   }
+  }
+
+  const assets=paths.filter(p=>
+   /\.(png|jpg|jpeg|webp|tga|texture|atlas)$/i.test(p)
+  );
+
+  const audio=paths.filter(p=>
+   /\.(wav|mp3|ogg|caf|m4a|aiff)$/i.test(p)
+  );
+
+  const models=paths.filter(p=>
+   /\.(obj|fbx|dae|scn|usdz|mesh)$/i.test(p)
+  );
+
+  const libraries=paths.filter(p=>
+   /\.(dylib|framework)$/i.test(p)
+  );
+
+  const payloadFound=payload.length>0;
+
+  report={
+   version:"1.1",
+   file:selected.name,
+   size:selected.size,
+   appName,
+   bundleID,
+   engine,
+   totalFiles:entries.length,
+   payloadFound,
+   plistStatus,
+   executable:executable?executable.name:"Not identified",
+   assetCount:assets.length,
+   audioCount:audio.length,
+   modelCount:models.length,
+   libraryCount:libraries.length,
+   files:paths.slice(0,5000),
+   notes:[
+    "This is a structural IPA analysis.",
+    "Engine detection is heuristic.",
+    "Binary plist is not decoded.",
+    "No PSP executable has been created.",
+    "A real port requires compatible code or reimplementation."
+   ]
+  };
+
+  bar.style.width="100%";
+  status.textContent="Analysis completed!";
+
+  result.innerHTML=`
+   <div class="item">Game: <b>${escapeHTML(appName)}</b></div>
+   <div class="item">Bundle ID: ${escapeHTML(bundleID)}</div>
+   <div class="item">Files: ${entries.length}</div>
+   <div class="item">Payload: ${payloadFound?"Found":"Not found"}</div>
+   <div class="item">Info.plist: ${plistStatus}</div>
+   <div class="item">Executable candidate: ${executable?"Found":"Not identified"}</div>
+   <div class="item">Images: ${assets.length}</div>
+   <div class="item">Audio: ${audio.length}</div>
+   <div class="item">3D models: ${models.length}</div>
+   <div class="item">Libraries: ${libraries.length}</div>
+  `;
+
+  engineBox.innerHTML=
+   `<b class="tag">${escapeHTML(engine)}</b>
+   <p>Preliminary detection based on file names.</p>`;
+
+  filesBox.innerHTML=paths.slice(0,200).map(p=>
+   `<div class="item">${escapeHTML(p)}</div>`
+  ).join("");
+
+  if(paths.length>200){
+   filesBox.innerHTML+=
+   `<p>Showing first 200 of ${paths.length} files.</p>`;
+  }
+
+  exportBtn.disabled=false;
+
+ }catch(error){
+  status.textContent="Error: "+error.message;
+  result.textContent="Analysis failed.";
+  console.error(error);
+ }finally{
+  analyze.disabled=false;
+ }
+}
+
+analyze.addEventListener("click",analyzeGame);
+
+exportBtn.addEventListener("click",()=>{
+ if(!report)return;
+
+ const blob=new Blob(
+  [JSON.stringify(report,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="PSP_PORTER_ANALYSIS.json";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
 });
+
 </script>
-
 </body>
 </html>
