@@ -15,38 +15,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install PSP SDK dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake git wget \
-            texinfo bison flex libtool libusb-dev libgmp-dev \
-            libmpfr-dev libmpc-dev libreadline-dev
+          sudo apt-get install -y \
+            build-essential cmake git wget \
+            texinfo bison flex gettext \
+            libgsl-dev libgmp-dev libmpfr-dev \
+            libmpc-dev libreadline-dev libusb-dev \
+            libarchive-dev libgpgme-dev libtool \
+            autoconf automake
 
-      - name: Clone PSP Toolchain
+      - name: Clone PSPDEV
         run: |
-          git clone --depth 1 https://github.com/pspdev/psptoolchain.git
-          cd psptoolchain
-          ls -la
+          git clone --depth 1 https://github.com/pspdev/pspdev.git
 
-      - name: Build PSP Toolchain
+      - name: Prepare PSPDEV
         run: |
-          cd psptoolchain
-          chmod +x ./prepare.sh
-          ./prepare.sh
-          chmod +x ./build-all.sh
-          sudo ./build-all.sh
+          cd pspdev
+          sudo ./prepare.sh
+          mkdir -p "$HOME/pspdev"
+          echo "PSPDEV=$HOME/pspdev" >> "$GITHUB_ENV"
+          echo "$HOME/pspdev/bin" >> "$GITHUB_PATH"
 
-      - name: Add PSP SDK to PATH
+      - name: Build PSP SDK
         run: |
-          echo "/usr/local/pspdev/bin" >> $GITHUB_PATH
-          echo "/usr/local/pspdev/psp/bin" >> $GITHUB_PATH
+          cd pspdev
+          ./build-all.sh
 
-      - name: Build game
+      - name: Build Geometry Dash Demo
         run: |
           make clean || true
           make
 
-      - name: Upload EBOOT
+      - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
           name: Geometry-Dash-PSP-Demo
