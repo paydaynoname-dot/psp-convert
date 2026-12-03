@@ -3,354 +3,898 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PSP PORTER V1.4</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>PSP PORTER V1.5</title>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
 <style>
+:root{
+  --bg:#090d1b;
+  --panel:#121a2d;
+  --panel2:#19243c;
+  --blue:#5795ff;
+  --cyan:#5ce1e6;
+  --text:#edf3ff;
+  --muted:#8d9bb8;
+  --border:rgba(130,165,230,.18);
+  --green:#5ce0a0;
+  --orange:#ffca75;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#10131d;color:#f1f3ff;font-family:Arial,sans-serif}
-main{max-width:720px;margin:auto}
-h1{color:#70a5ff;text-align:center;font-size:27px}
-h2{color:#91b8ff;font-size:17px}
-.panel{background:#1b2131;border:1px solid #35415b;border-radius:13px;padding:16px;margin:14px 0}
-button,.filebtn{display:block;width:100%;padding:14px;margin:10px 0;border:0;border-radius:9px;background:#3979e8;color:white;font-size:15px;font-weight:bold;text-align:center}
-button:disabled{opacity:.45}
-input{display:none}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd8f7;font-size:13px;line-height:1.5}
-.small{color:#aab5ce;font-size:13px;line-height:1.5}
-#progress{height:9px;background:#30384b;border-radius:9px;overflow:hidden}
-#bar{height:100%;width:0;background:#62a0ff}
-.good{color:#79e3a4}
-.warn{color:#ffd27a}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(48,105,220,.22),transparent 40%),
+    radial-gradient(ellipse at 95% 30%,rgba(35,196,204,.10),transparent 35%),
+    var(--bg);
+}
+header{
+  padding:32px 18px 20px;
+  text-align:center;
+}
+.logo{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:62px;height:62px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#438aff,#43d6dc);
+  color:white;
+  font-size:27px;
+  font-weight:900;
+  box-shadow:0 10px 35px #367bff55;
+}
+h1{
+  margin:15px 0 5px;
+  font-size:30px;
+  letter-spacing:2px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:2px;
+}
+.version{
+  display:inline-block;
+  margin-top:12px;
+  padding:6px 12px;
+  border:1px solid #5795ff55;
+  border-radius:30px;
+  color:#9fc2ff;
+  font-size:11px;
+}
+main{max-width:760px;margin:auto;padding:0 15px 40px}
+.panel{
+  margin:14px 0;
+  padding:19px;
+  border:1px solid var(--border);
+  border-radius:19px;
+  background:linear-gradient(145deg,rgba(25,36,60,.96),rgba(15,22,39,.96));
+  box-shadow:0 12px 35px #0003;
+}
+.panel-head{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:15px;
+}
+.number{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;height:34px;
+  border-radius:11px;
+  color:#a9caff;
+  background:#5795ff20;
+  font-weight:800;
+  font-size:13px;
+}
+h2{margin:0;font-size:15px;letter-spacing:.5px}
+.description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.55;
+}
+.file-area{
+  padding:18px;
+  border:1px dashed #5795ff88;
+  border-radius:15px;
+  background:#5795ff0c;
+  text-align:center;
+}
+.file-icon{font-size:30px;margin-bottom:8px}
+.file-area strong{display:block;margin-bottom:7px}
+input[type=file]{
+  display:block;
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:1px solid #49648f;
+  border-radius:10px;
+  background:#0c1426;
+  color:#dce8ff;
+  font-size:13px;
+}
+button{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  margin-top:12px;
+  color:white;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.5px;
+  background:linear-gradient(100deg,#397cf0,#3860d8);
+  box-shadow:0 7px 20px #397cf044;
+  cursor:pointer;
+}
+button.secondary{
+  color:#c9dcff;
+  background:#253653;
+  box-shadow:none;
+  border:1px solid #49648f66;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+.progress-wrap{
+  margin-top:17px;
+  height:9px;
+  overflow:hidden;
+  border-radius:20px;
+  background:#28344b;
+}
+#progress{
+  height:100%;
+  width:0%;
+  border-radius:20px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transition:width .25s;
+}
+#status{
+  margin-top:12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.status-good{color:var(--green)!important}
+.status-warn{color:var(--orange)!important}
+pre{
+  margin:0;
+  padding:14px;
+  border:1px solid #283754;
+  border-radius:12px;
+  background:#080e1c;
+  color:#c9d9f8;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:12px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  max-height:420px;
+  overflow:auto;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.stat{
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#0b1426;
+}
+.stat strong{
+  display:block;
+  font-size:23px;
+  color:#8db9ff;
+}
+.stat span{font-size:11px;color:var(--muted)}
+footer{
+  padding:20px 10px;
+  text-align:center;
+  color:#64718b;
+  font-size:11px;
+  line-height:1.6;
+}
+.hidden{display:none}
+@media(min-width:600px){
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
+
 <body>
+
+<header>
+  <div class="logo">P</div>
+  <h1>PSP PORTER</h1>
+  <div class="subtitle">GAME ANALYSIS WORKSPACE</div>
+  <div class="version">VERSION 1.5 · DEMO EDITION</div>
+</header>
+
 <main>
-<h1>PSP PORTER</h1>
-<p style="text-align:center;color:#9dbaff">GEOMETRY DASH DEMO PORTER — VERSION 1.4</p>
 
-<div class="panel">
-<h2>01 — SELECT GAME</h2>
-<label class="filebtn" for="gameFile">SELECT IPA / ZIP FILE</label>
-<input id="gameFile" type="file" accept=".ipa,.zip,application/zip">
-<p id="fileName" class="small">Файл ещё не выбран.</p>
-<button id="analyze" disabled>ANALYZE GAME</button>
-<div id="progress"><div id="bar"></div></div>
-<p id="status" class="small">Ожидание файла...</p>
-</div>
+<section class="panel">
+  <div class="panel-head">
+    <div class="number">01</div>
+    <h2>SELECT YOUR GAME</h2>
+  </div>
 
-<div class="panel">
-<h2>02 — APPLICATION INFO</h2>
-<pre id="appInfo">Информация появится после анализа.</pre>
-<button id="exportPlist" disabled>EXPORT INFO.PLIST</button>
-<p class="small">Кнопка экспортирует оригинальный Info.plist из выбранного IPA.</p>
-</div>
+  <div class="file-area">
+    <div class="file-icon">📦</div>
+    <strong>Выбери IPA или ZIP архив</strong>
+    <div class="description">
+      Поддерживаются .ipa и .zip. IPA должен быть обычным ZIP-архивом.
+    </div>
+    <input
+      id="gameFile"
+      type="file"
+      accept=".ipa,.zip,application/zip,application/octet-stream"
+    >
+  </div>
 
-<div class="panel">
-<h2>03 — ARCHIVE REPORT</h2>
-<pre id="archiveReport">Ожидание анализа.</pre>
-</div>
+  <button id="analyze" disabled>ANALYZE GAME</button>
 
-<div class="panel">
-<h2>04 — ENGINE & RESOURCES</h2>
-<pre id="engineReport">Ожидание анализа.</pre>
-</div>
+  <div class="progress-wrap">
+    <div id="progress"></div>
+  </div>
+  <div id="status">Ожидание выбора файла...</div>
+</section>
 
-<div class="panel">
-<h2>05 — EXPORT REPORT</h2>
-<button id="exportJson" disabled>EXPORT ANALYSIS JSON</button>
-<p class="small">Это анализ ресурсов, а не готовый PSP-порт или EBOOT.PBP.</p>
-</div>
+<section class="panel">
+  <div class="panel-head">
+    <div class="number">02</div>
+    <h2>APPLICATION INFORMATION</h2>
+  </div>
+  <pre id="appInfo">Здесь появятся сведения о приложении.</pre>
+  <button id="exportPlist" class="secondary" disabled>
+    EXPORT INFO.PLIST
+  </button>
+</section>
 
-<p class="small">PSP PORTER DEMO PROJECT · V1.4</p>
+<section class="panel">
+  <div class="panel-head">
+    <div class="number">03</div>
+    <h2>ARCHIVE STATISTICS</h2>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="countFiles">—</strong><span>FILES</span></div>
+    <div class="stat"><strong id="countImages">—</strong><span>IMAGES</span></div>
+    <div class="stat"><strong id="countAudio">—</strong><span>AUDIO</span></div>
+    <div class="stat"><strong id="countFonts">—</strong><span>FONTS</span></div>
+  </div>
+  <div style="height:13px"></div>
+  <pre id="archiveReport">Ожидание анализа.</pre>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div class="number">04</div>
+    <h2>ENGINE & GAME RESOURCES</h2>
+  </div>
+  <pre id="engineReport">Ожидание анализа.</pre>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div class="number">05</div>
+    <h2>EXPORT TOOLS</h2>
+  </div>
+  <div class="description">
+    Сохрани отчёт анализа или собери небольшой ZIP с выбранными ресурсами для будущей демо-версии.
+  </div>
+  <button id="exportJson" disabled>EXPORT ANALYSIS JSON</button>
+  <button id="exportAssets" class="secondary" disabled>
+    EXPORT DEMO RESOURCES ZIP
+  </button>
+  <div id="exportStatus" class="description"></div>
+</section>
+
+<footer>
+  PSP PORTER · DEMO PROJECT<br>
+  Анализ ресурсов не создаёт EBOOT.PBP автоматически.
+</footer>
+
 </main>
 
 <script>
+"use strict";
+
 let selectedFile=null;
 let currentZip=null;
 let currentPlistPath=null;
 let reportData=null;
+let plistObject=null;
 
 const $=id=>document.getElementById(id);
 
-$("gameFile").addEventListener("change",e=>{
- selectedFile=e.target.files[0];
- $("fileName").textContent=selectedFile?selectedFile.name:"Файл не выбран.";
- $("analyze").disabled=!selectedFile;
- $("status").textContent="Файл выбран. Нажми ANALYZE GAME.";
- $("bar").style.width="0%";
-});
+function setStatus(message,type=""){
+  $("status").textContent=message;
+  $("status").className=type;
+}
+
+function setProgress(value){
+  $("progress").style.width=Math.max(0,Math.min(100,value))+"%";
+}
+
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
 
 function readUInt(bytes,start,length){
- let value=0;
- for(let i=0;i<length;i++) value=value*256+bytes[start+i];
- return value;
+  let value=0;
+  for(let i=0;i<length;i++){
+    value=value*256+bytes[start+i];
+  }
+  return value;
 }
 
+/* Binary plist reader */
 function decodeBinaryPlist(bytes){
- const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- const decoder=new TextDecoder("utf-8");
- if(decoder.decode(bytes.slice(0,8))!=="bplist00") throw Error("Это не binary plist.");
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const decoder=new TextDecoder("utf-8");
 
- const trailer=bytes.length-32;
- const offsetSize=bytes[trailer+6];
- const refSize=bytes[trailer+7];
- const numObjects=readUInt(bytes,trailer+8,8);
- const topObject=readUInt(bytes,trailer+16,8);
- const offsetTable=readUInt(bytes,trailer+24,8);
-
- if(!numObjects||numObjects>100000||!offsetSize||!refSize) throw Error("Некорректный plist.");
-
- const offsets=[];
- for(let i=0;i<numObjects;i++){
-  offsets.push(readUInt(bytes,offsetTable+i*offsetSize,offsetSize));
- }
-
- const cache=new Map();
-
- function lengthFor(info,pos){
-  if(info<15) return {length:info,next:pos};
-  const marker=bytes[pos];
-  const type=marker>>4;
-  const size=marker&15;
-  if(type!==1) throw Error("Некорректная длина объекта.");
-  const n=1<<size;
-  return {length:readUInt(bytes,pos+1,n),next:pos+1+n};
- }
-
- function parse(ref,depth=0){
-  if(depth>100) throw Error("Слишком глубокая структура.");
-  if(cache.has(ref)) return cache.get(ref);
-  const pos=offsets[ref];
-  if(pos>=bytes.length) throw Error("Неверное смещение.");
-  const marker=bytes[pos];
-  const type=marker>>4;
-  const info=marker&15;
-  let result=null;
-
-  if(type===0){
-   if(info===8) result=false;
-   else if(info===9) result=true;
-   else result=null;
-  }else if(type===1){
-   const n=1<<info;
-   result=readUInt(bytes,pos+1,n);
-  }else if(type===2){
-   const n=1<<info;
-   if(n===4) result=view.getFloat32(pos+1);
-   else if(n===8) result=view.getFloat64(pos+1);
-  }else if(type===3){
-   result=new Date(2001*0+Date.UTC(2001,0,1)+(view.getFloat64(pos+1)*1000)).toISOString();
-  }else if(type===4){
-   const x=lengthFor(info,pos+1);
-   result=bytes.slice(x.next,x.next+x.length);
-  }else if(type===5){
-   const x=lengthFor(info,pos+1);
-   result=decoder.decode(bytes.slice(x.next,x.next+x.length));
-  }else if(type===6){
-   const x=lengthFor(info,pos+1);
-   const raw=bytes.slice(x.next,x.next+x.length*2);
-   result=new TextDecoder("utf-16be").decode(raw);
-  }else if(type===8){
-   const n=info+1;
-   result=readUInt(bytes,pos+1,n);
-  }else if(type===10){
-   const x=lengthFor(info,pos+1);
-   const refs=[];
-   for(let i=0;i<x.length;i++) refs.push(readUInt(bytes, x.next+i*refSize,refSize));
-   result=refs.map(r=>parse(r,depth+1));
-  }else if(type===13){
-   const x=lengthFor(info,pos+1);
-   const keys=[],values=[];
-   for(let i=0;i<x.length;i++) keys.push(readUInt(bytes,x.next+i*refSize,refSize));
-   const valuesStart=x.next+x.length*refSize;
-   for(let i=0;i<x.length;i++) values.push(readUInt(bytes,valuesStart+i*refSize,refSize));
-   result={};
-   for(let i=0;i<x.length;i++){
-    const k=parse(keys[i],depth+1);
-    result[String(k)]=parse(values[i],depth+1);
-   }
+  if(decoder.decode(bytes.slice(0,8))!=="bplist00"){
+    throw Error("Неизвестный формат plist.");
   }
-  cache.set(ref,result);
-  return result;
- }
- return parse(topObject);
-}
 
-function parseXMLPlist(bytes){
- const xml=new TextDecoder().decode(bytes);
- const doc=new DOMParser().parseFromString(xml,"application/xml");
- if(doc.querySelector("parsererror")) throw Error("Не удалось прочитать XML plist.");
- function node(el){
-  if(!el)return null;
-  switch(el.tagName){
-   case "dict":{
-    const out={};
-    const children=[...el.children];
-    for(let i=0;i<children.length;i+=2){
-     if(children[i]?.tagName==="key") out[children[i].textContent]=node(children[i+1]);
+  const trailer=bytes.length-32;
+  const offsetSize=bytes[trailer+6];
+  const refSize=bytes[trailer+7];
+  const numObjects=readUInt(bytes,trailer+8,8);
+  const topObject=readUInt(bytes,trailer+16,8);
+  const offsetTable=readUInt(bytes,trailer+24,8);
+
+  if(!numObjects||numObjects>100000||!offsetSize||!refSize){
+    throw Error("Некорректный binary plist.");
+  }
+
+  const offsets=[];
+  for(let i=0;i<numObjects;i++){
+    offsets.push(readUInt(bytes,offsetTable+i*offsetSize,offsetSize));
+  }
+
+  const cache=new Map();
+
+  function getLength(info,pos){
+    if(info<15)return {length:info,next:pos};
+
+    const marker=bytes[pos];
+    const type=marker>>4;
+    const size=marker&15;
+
+    if(type!==1)throw Error("Ошибка длины объекта plist.");
+
+    const n=1<<size;
+    return {
+      length:readUInt(bytes,pos+1,n),
+      next:pos+1+n
+    };
+  }
+
+  function parse(ref,depth=0){
+    if(depth>100)throw Error("Слишком глубокий plist.");
+    if(cache.has(ref))return cache.get(ref);
+
+    const pos=offsets[ref];
+    if(pos===undefined||pos>=bytes.length)throw Error("Неверное смещение.");
+
+    const marker=bytes[pos];
+    const type=marker>>4;
+    const info=marker&15;
+    let result=null;
+
+    if(type===0){
+      if(info===8)result=false;
+      else if(info===9)result=true;
     }
-    return out;
-   }
-   case "array":return [...el.children].map(node);
-   case "string":case "key":return el.textContent;
-   case "integer":return Number(el.textContent);
-   case "real":return Number(el.textContent);
-   case "true":return true;
-   case "false":return false;
-   default:return el.textContent;
+
+    else if(type===1){
+      result=readUInt(bytes,pos+1,1<<info);
+    }
+
+    else if(type===2){
+      const n=1<<info;
+      if(n===4)result=view.getFloat32(pos+1);
+      else if(n===8)result=view.getFloat64(pos+1);
+    }
+
+    else if(type===3){
+      const seconds=view.getFloat64(pos+1);
+      result=new Date(Date.UTC(2001,0,1)+seconds*1000).toISOString();
+    }
+
+    else if(type===4){
+      const x=getLength(info,pos+1);
+      result=Array.from(bytes.slice(x.next,x.next+x.length));
+    }
+
+    else if(type===5){
+      const x=getLength(info,pos+1);
+      result=decoder.decode(bytes.slice(x.next,x.next+x.length));
+    }
+
+    else if(type===6){
+      const x=getLength(info,pos+1);
+      const raw=bytes.slice(x.next,x.next+x.length*2);
+      result=new TextDecoder("utf-16be").decode(raw);
+    }
+
+    else if(type===8){
+      result=readUInt(bytes,pos+1,info+1);
+    }
+
+    else if(type===10){
+      const x=getLength(info,pos+1);
+      const refs=[];
+      for(let i=0;i<x.length;i++){
+        refs.push(readUInt(bytes,x.next+i*refSize,refSize));
+      }
+      result=refs.map(r=>parse(r,depth+1));
+    }
+
+    else if(type===13){
+      const x=getLength(info,pos+1);
+      const keys=[];
+      const values=[];
+
+      for(let i=0;i<x.length;i++){
+        keys.push(readUInt(bytes,x.next+i*refSize,refSize));
+      }
+
+      const valueStart=x.next+x.length*refSize;
+
+      for(let i=0;i<x.length;i++){
+        values.push(readUInt(bytes,valueStart+i*refSize,refSize));
+      }
+
+      result={};
+
+      for(let i=0;i<x.length;i++){
+        const key=parse(keys[i],depth+1);
+        result[String(key)]=parse(values[i],depth+1);
+      }
+    }
+
+    cache.set(ref,result);
+    return result;
   }
- }
- return node(doc.querySelector("plist")?.firstElementChild);
+
+  return parse(topObject);
 }
 
-async function analyze(){
- if(!selectedFile)return;
- $("analyze").disabled=true;
- $("exportPlist").disabled=true;
- $("exportJson").disabled=true;
- $("bar").style.width="5%";
- $("status").textContent="Открываем архив...";
- try{
-  currentZip=await JSZip.loadAsync(selectedFile);
-  const paths=Object.keys(currentZip.files).filter(p=>!currentZip.files[p].dir);
-  $("bar").style.width="25%";
+/* XML plist reader */
+function parseXMLPlist(bytes){
+  const xml=new TextDecoder().decode(bytes);
+  const doc=new DOMParser().parseFromString(xml,"application/xml");
 
-  const appMatch=paths.find(p=>/^Payload\/[^/]+\.app\//i.test(p));
-  const appPath=appMatch?appMatch.match(/^Payload\/[^/]+\.app\//i)[0]:null;
-  currentPlistPath=appPath?paths.find(p=>p===appPath+"Info.plist"):null;
-
-  $("status").textContent="Читаем Info.plist...";
-  let plist={};
-  let plistFormat="Не найден";
-  let plistError=null;
-
-  if(currentPlistPath){
-   const bytes=await currentZip.file(currentPlistPath).async("uint8array");
-   try{
-    plist=bytes[0]===0x62?decodeBinaryPlist(bytes):parseXMLPlist(bytes);
-    plistFormat=bytes[0]===0x62?"Binary plist — прочитан":"XML plist — прочитан";
-   }catch(err){
-    plistError=err.message;
-    plistFormat="Файл найден, но не прочитан";
-   }
+  if(doc.querySelector("parsererror")){
+    throw Error("Ошибка чтения XML plist.");
   }
 
-  const executableName=plist.CFBundleExecutable||null;
-  const executablePath=appPath&&executableName?appPath+executableName:null;
-  const executableExists=executablePath&&currentZip.file(executablePath);
-  const appFiles=appPath?paths.filter(p=>p.startsWith(appPath)):[];
-  const candidates=appPath?appFiles.filter(p=>
-   !p.slice(appPath.length).includes("/")&&
-   !/\.(plist|png|jpg|jpeg|car|nib|strings|dylib|mp3|ogg|wav)$/i.test(p)
-  ):[];
+  function readNode(el){
+    if(!el)return null;
 
-  const extCount=ext=>paths.filter(p=>new RegExp("\\."+ext+"$","i").test(p)).length;
-  const images=["png","jpg","jpeg","webp","gif"].reduce((a,e)=>a+extCount(e),0);
-  const audio=["wav","mp3","ogg","caf","m4a"].reduce((a,e)=>a+extCount(e),0);
-  const models=["obj","fbx","dae","gltf","glb"].reduce((a,e)=>a+extCount(e),0);
-  const textures=["pvr","ktx","astc"].reduce((a,e)=>a+extCount(e),0);
-  const libraries=["dylib"].reduce((a,e)=>a+extCount(e),0)+paths.filter(p=>/\.framework\//i.test(p)).length;
-  const plists=extCount("plist");
-  const fonts=["fnt","ttf","otf"].reduce((a,e)=>a+extCount(e),0);
+    switch(el.tagName){
+      case "dict":{
+        const result={};
+        const children=[...el.children];
 
-  const clues=paths.filter(p=>/GJ_GameSheet|GJ_LaunchSheet|gjFont|groundSquare|game_bg|PlayerExplosion|songs\//i.test(p));
-  const music=paths.filter(p=>/songs\/|\.mp3$|\.ogg$/i.test(p)).slice(0,30);
+        for(let i=0;i<children.length;i+=2){
+          if(children[i]&&children[i].tagName==="key"){
+            result[children[i].textContent]=readNode(children[i+1]);
+          }
+        }
+        return result;
+      }
 
-  $("bar").style.width="75%";
+      case "array":
+        return [...el.children].map(readNode);
 
-  $("appInfo").textContent=
-   "Bundle ID: "+(plist.CFBundleIdentifier||"Неизвестно")+"\n"+
-   "App name: "+(plist.CFBundleName||plist.CFBundleDisplayName||"Неизвестно")+"\n"+
-   "Version: "+(plist.CFBundleShortVersionString||"Неизвестно")+"\n"+
-   "Build: "+(plist.CFBundleVersion||"Неизвестно")+"\n"+
-   "Executable из plist: "+(executableName||"Не найден")+"\n"+
-   "Путь: "+(executablePath||"Не определён")+"\n"+
-   "Файл существует: "+(executableExists?"ДА":"НЕТ")+"\n"+
-   "Формат Info.plist: "+plistFormat+
-   (plistError?"\nОшибка: "+plistError:"");
+      case "string":
+      case "key":
+        return el.textContent;
 
-  $("archiveReport").textContent=
-   "Archive: "+selectedFile.name+"\n"+
-   "Size: "+(selectedFile.size/1024/1024).toFixed(2)+" MB\n"+
-   "Total files: "+paths.length+"\n"+
-   "Application bundle: "+(appPath||"Not found")+"\n"+
-   "Info.plist: "+(currentPlistPath||"Not found")+"\n"+
-   "Executable from plist: "+(executableName||"Not found")+"\n"+
-   "Executable path exists: "+(executableExists?"YES":"NO")+"\n"+
-   "Other top-level candidates: "+candidates.length;
+      case "integer":
+        return Number(el.textContent);
 
-  $("engineReport").textContent=
-   "Detected engines: Unknown / not confirmed\n\n"+
-   "Geometry Dash resource clues:\n"+
-   clues.slice(0,40).join("\n")+
-   "\n\nResource counts:\n"+
-   "Images: "+images+"\n"+
-   "Audio: "+audio+"\n"+
-   "Models: "+models+"\n"+
-   "Textures: "+textures+"\n"+
-   "Libraries: "+libraries+"\n"+
-   "Plist files: "+plists+"\n"+
-   "Fonts: "+fonts+
-   "\n\nMusic examples:\n"+music.join("\n")+
-   "\n\nNote: ресурсные имена не доказывают точный движок.";
+      case "real":
+        return Number(el.textContent);
 
-  reportData={
-   archive:selectedFile.name,
-   totalFiles:paths.length,
-   appPath,
-   infoPlist:currentPlistPath,
-   plistFormat,
-   appMetadata:{
-    bundleIdentifier:plist.CFBundleIdentifier||null,
-    bundleName:plist.CFBundleName||null,
-    version:plist.CFBundleShortVersionString||null,
-    build:plist.CFBundleVersion||null,
-    executable:executableName,
-    executablePath,
-    executableExists:!!executableExists
-   },
-   resourceCounts:{images,audio,models,textures,libraries,plists,fonts},
-   engine:"Unknown / not confirmed",
-   resourceClues:clues.slice(0,100)
-  };
+      case "true":
+        return true;
 
-  $("exportPlist").disabled=!currentPlistPath;
-  $("exportJson").disabled=false;
-  $("bar").style.width="100%";
-  $("status").innerHTML='<span class="good">ANALYSIS COMPLETE</span>';
- }catch(err){
-  $("status").textContent="Ошибка: "+err.message;
-  $("bar").style.width="0%";
- }finally{
+      case "false":
+        return false;
+
+      default:
+        return el.textContent;
+    }
+  }
+
+  const root=doc.querySelector("plist");
+  if(!root||!root.firstElementChild){
+    throw Error("В plist не найден корневой объект.");
+  }
+
+  return readNode(root.firstElementChild);
+}
+
+/* File selection */
+$("gameFile").addEventListener("change",event=>{
+  const file=event.target.files&&event.target.files[0];
+
+  if(!file){
+    selectedFile=null;
+    $("analyze").disabled=true;
+    setStatus("Файл не выбран.");
+    return;
+  }
+
+  selectedFile=file;
   $("analyze").disabled=false;
- }
-}
+  setProgress(0);
 
-$("analyze").addEventListener("click",analyze);
+  $("appInfo").textContent="Файл выбран. Нажми ANALYZE GAME.";
+  $("archiveReport").textContent="Ожидание анализа.";
+  $("engineReport").textContent="Ожидание анализа.";
 
-$("exportPlist").addEventListener("click",async()=>{
- if(!currentZip||!currentPlistPath)return;
- const blob=await currentZip.file(currentPlistPath).async("blob");
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="Info.plist";
- a.click();
- URL.revokeObjectURL(url);
- $("status").textContent="Info.plist экспортирован.";
+  setStatus(
+    "Выбран: "+file.name+
+    " · "+(file.size/1024/1024).toFixed(2)+" MB"
+  );
+
+  $("exportPlist").disabled=true;
+  $("exportJson").disabled=true;
+  $("exportAssets").disabled=true;
 });
 
+/* Main analyzer */
+async function analyzeGame(){
+  if(!selectedFile)return;
+
+  if(!window.JSZip){
+    setStatus("Не загрузилась библиотека JSZip. Проверь интернет и обнови страницу.","status-warn");
+    return;
+  }
+
+  $("analyze").disabled=true;
+  $("exportPlist").disabled=true;
+  $("exportJson").disabled=true;
+  $("exportAssets").disabled=true;
+
+  currentZip=null;
+  currentPlistPath=null;
+  reportData=null;
+  plistObject=null;
+
+  try{
+    setStatus("Проверяем файл...");
+    setProgress(5);
+
+    const extension=selectedFile.name.split(".").pop().toLowerCase();
+
+    if(extension!=="ipa"&&extension!=="zip"){
+      throw Error("Выбери файл с расширением .ipa или .zip.");
+    }
+
+    if(selectedFile.size<4){
+      throw Error("Файл слишком маленький.");
+    }
+
+    const signature=new Uint8Array(
+      await selectedFile.slice(0,4).arrayBuffer()
+    );
+
+    const isZip=
+      signature[0]===0x50&&
+      signature[1]===0x4b&&
+      (
+        (signature[2]===0x03&&signature[3]===0x04)||
+        (signature[2]===0x05&&signature[3]===0x06)||
+        (signature[2]===0x07&&signature[3]===0x08)
+      );
+
+    if(!isZip){
+      throw Error("Этот файл не распознан как ZIP/IPA архив.");
+    }
+
+    setProgress(12);
+    setStatus("Открываем архив. Большой IPA может обрабатываться некоторое время...");
+
+    currentZip=await JSZip.loadAsync(selectedFile,{
+      checkCRC32:false,
+      createFolders:false
+    });
+
+    setProgress(45);
+    setStatus("Изучаем структуру приложения...");
+
+    const paths=Object.keys(currentZip.files).filter(
+      path=>!currentZip.files[path].dir
+    );
+
+    const appMatch=paths.find(
+      path=>/^Payload\/[^/]+\.app\//i.test(path)
+    );
+
+    const appPath=appMatch
+      ?appMatch.match(/^Payload\/[^/]+\.app\//i)[0]
+      :null;
+
+    currentPlistPath=appPath
+      ?paths.find(path=>path===appPath+"Info.plist")
+      :null;
+
+    let plist={};
+    let plistFormat="Не найден";
+    let plistError=null;
+
+    if(currentPlistPath){
+      setStatus("Читаем Info.plist...");
+
+      const plistBytes=await currentZip
+        .file(currentPlistPath)
+        .async("uint8array");
+
+      try{
+        if(
+          plistBytes[0]===0x62&&
+          plistBytes[1]===0x70
+        ){
+          plist=decodeBinaryPlist(plistBytes);
+          plistFormat="Binary plist — успешно прочитан";
+        }else{
+          plist=parseXMLPlist(plistBytes);
+          plistFormat="XML plist — успешно прочитан";
+        }
+      }catch(error){
+        plistError=error.message;
+        plistFormat="Файл найден, но не удалось прочитать";
+      }
+    }
+
+    setProgress(65);
+
+    const executableName=plist.CFBundleExecutable||null;
+    const executablePath=appPath&&executableName
+      ?appPath+executableName
+      :null;
+
+    const executableExists=!!(
+      executablePath&&currentZip.file(executablePath)
+    );
+
+    const appFiles=appPath
+      ?paths.filter(path=>path.startsWith(appPath))
+      :[];
+
+    const candidates=appPath
+      ?appFiles.filter(path=>
+        !path.slice(appPath.length).includes("/")&&
+        !/\.(plist|png|jpg|jpeg|car|nib|strings|dylib|mp3|ogg|wav)$/i.test(path)
+      )
+      :[];
+
+    const countExt=extensions=>{
+      return paths.filter(path=>
+        extensions.some(ext=>
+          path.toLowerCase().endsWith("."+ext)
+        )
+      ).length;
+    };
+
+    const images=countExt(["png","jpg","jpeg","webp","gif"]);
+    const audio=countExt(["wav","mp3","ogg","caf","m4a"]);
+    const models=countExt(["obj","fbx","dae","gltf","glb"]);
+    const textures=countExt(["pvr","ktx","astc"]);
+    const fonts=countExt(["fnt","ttf","otf"]);
+    const plists=countExt(["plist"]);
+    const libraries=countExt(["dylib"]);
+
+    const clues=paths.filter(path=>
+      /GJ_GameSheet|GJ_LaunchSheet|gjFont|groundSquare|game_bg|PlayerExplosion|songs\//i.test(path)
+    );
+
+    const music=paths.filter(path=>
+      /songs\/|\.mp3$|\.ogg$/i.test(path)
+    ).slice(0,35);
+
+    const enginePatterns=[
+      ["Cocos2d",/cocos2d|cocos2dx|cocosdenshion|cocosstudio|ccsprite/i],
+      ["Unity",/unityframework|globalgamemanagers|resources\.assets|unityplayer/i],
+      ["Unreal Engine",/ue4game|unrealengine|pakchunk|globalshadercache/i],
+      ["Godot",/\.godot|godotengine/i]
+    ];
+
+    let engine="Unknown / not confirmed";
+
+    for(const [name,pattern] of enginePatterns){
+      if(paths.some(path=>pattern.test(path))){
+        engine=name+" (preliminary)";
+        break;
+      }
+    }
+
+    $("appInfo").textContent=
+      "Bundle ID: "+(plist.CFBundleIdentifier||"Неизвестно")+"\n"+
+      "App name: "+(plist.CFBundleDisplayName||plist.CFBundleName||"Неизвестно")+"\n"+
+      "Version: "+(plist.CFBundleShortVersionString||"Неизвестно")+"\n"+
+      "Build: "+(plist.CFBundleVersion||"Неизвестно")+"\n"+
+      "Executable: "+(executableName||"Не найден")+"\n"+
+      "Executable path: "+(executablePath||"Не определён")+"\n"+
+      "Executable exists: "+(executableExists?"YES":"NO")+"\n"+
+      "Info.plist: "+plistFormat+
+      (plistError?"\nОшибка: "+plistError:"");
+
+    $("countFiles").textContent=paths.length.toLocaleString("en-US");
+    $("countImages").textContent=images.toLocaleString("en-US");
+    $("countAudio").textContent=audio.toLocaleString("en-US");
+    $("countFonts").textContent=fonts.toLocaleString("en-US");
+
+    $("archiveReport").textContent=
+      "Archive: "+selectedFile.name+"\n"+
+      "Size: "+(selectedFile.size/1024/1024).toFixed(2)+" MB\n"+
+      "Total files: "+paths.length+"\n"+
+      "Application bundle: "+(appPath||"Not found")+"\n"+
+      "Info.plist: "+(currentPlistPath||"Not found")+"\n"+
+      "Executable from plist: "+(executableName||"Not found")+"\n"+
+      "Executable exists: "+(executableExists?"YES":"NO")+"\n"+
+      "Other top-level candidates: "+candidates.length+"\n"+
+      "Images: "+images+"\n"+
+      "Audio: "+audio+"\n"+
+      "Models: "+models+"\n"+
+      "Textures: "+textures+"\n"+
+      "Fonts: "+fonts+"\n"+
+      "Plist files: "+plists+"\n"+
+      "Libraries: "+libraries;
+
+    $("engineReport").textContent=
+      "Detected engine: "+engine+"\n\n"+
+      "Geometry Dash resource clues:\n"+
+      (clues.slice(0,55).join("\n")||"No matching clues")+
+      "\n\nMusic examples:\n"+
+      (music.join("\n")||"No music files found")+
+      "\n\nEngine detection is preliminary. Resource names alone do not prove the engine.";
+
+    reportData={
+      archive:selectedFile.name,
+      sizeBytes:selectedFile.size,
+      totalFiles:paths.length,
+      appPath,
+      infoPlist:currentPlistPath,
+      plistFormat,
+      appMetadata:{
+        bundleIdentifier:plist.CFBundleIdentifier||null,
+        bundleName:plist.CFBundleName||null,
+        version:plist.CFBundleShortVersionString||null,
+        build:plist.CFBundleVersion||null,
+        executable:executableName,
+        executablePath,
+        executableExists
+      },
+      resourceCounts:{
+        images,audio,models,textures,fonts,plists,libraries
+      },
+      engine,
+      resourceClues:clues.slice(0,150),
+      musicExamples:music
+    };
+
+    setProgress(100);
+    setStatus("ANALYSIS COMPLETE — архив успешно прочитан.","status-good");
+
+    $("exportPlist").disabled=!currentPlistPath;
+    $("exportJson").disabled=false;
+    $("exportAssets").disabled=clues.length===0;
+
+  }catch(error){
+    console.error(error);
+    setProgress(0);
+    setStatus("ОШИБКА: "+error.message,"status-warn");
+  }finally{
+    $("analyze").disabled=false;
+  }
+}
+
+$("analyze").addEventListener("click",analyzeGame);
+
+/* Export Info.plist */
+$("exportPlist").addEventListener("click",async()=>{
+  if(!currentZip||!currentPlistPath)return;
+
+  try{
+    const blob=await currentZip
+      .file(currentPlistPath)
+      .async("blob");
+
+    downloadBlob(blob,"Info.plist");
+    setStatus("Info.plist экспортирован.","status-good");
+  }catch(error){
+    setStatus("Не удалось экспортировать plist: "+error.message,"status-warn");
+  }
+});
+
+/* Export JSON report */
 $("exportJson").addEventListener("click",()=>{
- if(!reportData)return;
- const blob=new Blob([JSON.stringify(reportData,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="GEOMETRY_DASH_PSP_ANALYSIS.json";
- a.click();
- URL.revokeObjectURL(url);
+  if(!reportData)return;
+
+  const blob=new Blob(
+    [JSON.stringify(reportData,null,2)],
+    {type:"application/json"}
+  );
+
+  downloadBlob(blob,"GEOMETRY_DASH_PSP_ANALYSIS.json");
+});
+
+/* Export a limited demo resource pack */
+$("exportAssets").addEventListener("click",async()=>{
+  if(!currentZip||!reportData)return;
+
+  const button=$("exportAssets");
+  button.disabled=true;
+  $("exportStatus").textContent="Подготавливаем ресурсы...";
+
+  try{
+    const paths=Object.keys(currentZip.files).filter(path=>
+      !currentZip.files[path].dir&&
+      /GJ_GameSheet|GJ_LaunchSheet|gjFont|groundSquare|game_bg|PlayerExplosion/i.test(path)
+    );
+
+    const chosen=paths.slice(0,60);
+    const output=new JSZip();
+    let totalBytes=0;
+    let added=0;
+
+    for(const path of chosen){
+      const file=currentZip.file(path);
+      if(!file)continue;
+
+      const data=await file.async("uint8array");
+
+      if(totalBytes+data.length>25*1024*1024){
+        break;
+      }
+
+      output.file(path.split("/").pop(),data);
+      totalBytes+=data.length;
+      added++;
+      $("exportStatus").textContent=
+        "Добавлено файлов: "+added+" · "+
+        (totalBytes/1024/1024).toFixed(1)+" MB";
+    }
+
+    if(!added){
+      throw Error("Подходящие ресурсы не найдены.");
+    }
+
+    const blob=await output.generateAsync({type:"blob"});
+    downloadBlob(blob,"GEOMETRY_DASH_DEMO_RESOURCES.zip");
+
+    $("exportStatus").textContent=
+      "Готово: "+added+" файлов · "+
+      (totalBytes/1024/1024).toFixed(1)+" MB";
+  }catch(error){
+    $("exportStatus").textContent="Ошибка экспорта: "+error.message;
+  }finally{
+    button.disabled=false;
+  }
 });
 </script>
+
 </body>
 </html>
